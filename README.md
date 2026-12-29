@@ -1,5 +1,7 @@
 # Cortex MIDI Dropper
 
+**[Open Cortex MIDI Dropper](https://cortex-midi-dropper.netlify.app)**
+
 Change presets, scenes and effects on your Neural DSP Cortex from your DAW timeline, without programming MIDI by hand.
 
 Find the change you want, drag it onto a MIDI track at the bar where it should happen, and your device follows along when the song plays. It works for **Quad Cortex**, **Quad Cortex mini** and **Nano Cortex**, for recording, reamping or running a live set from a DAW.
