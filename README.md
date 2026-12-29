@@ -1,10 +1,28 @@
 # QC MIDI Dropper
 
-A web page for dragging MIDI changes for Quad Cortex, Quad Cortex mini and Nano Cortex straight into a DAW. Pick a preset, scene or other command and drop it on a MIDI track.
+Change presets, scenes and effects on your Neural DSP Cortex from your DAW timeline, without programming MIDI by hand.
 
-- **Drag** a clip onto a track, or **click** it to download the `.mid` file.
-- **Press play** on a clip to send it to a connected device before you place it.
+Find the change you want, drag it onto a MIDI track at the bar where it should happen, and your device follows along when the song plays. It works for **Quad Cortex**, **Quad Cortex mini** and **Nano Cortex**, for recording, reamping or running a live set from a DAW.
+
+## Why use it
+
+Changing a preset on a Quad Cortex takes three MIDI messages in the right order. Neural DSP offers a free pack of ready-made MIDI clips for this, but it holds more than 7,000 files in nested folders. This page puts the same clips in one searchable place, so you can find one in seconds.
+
+## What you can do
+
+- **Drag** a clip from the page straight onto a DAW track, or **click** it to download the `.mid` file.
+- **Try** a change on a connected device with the play button before you place it.
 - **Search** by slot, name or command, such as `12C`, `scene b` or `plexi`.
+- **Control** more than presets: scenes, footswitches, expression sweeps, tuner, tempo, grid blocks and Looper X on the Quad Cortex models, and slot bypass, expression, tuner and tempo on Nano Cortex.
+
+## Getting started
+
+1. Connect your device to your computer by USB.
+2. In your DAW, create a MIDI track and send it to your device. Set the track's MIDI channel to the channel your device receives on.
+3. Open the page, choose your device and drag a clip onto the track.
+4. Press play. The change happens when the playhead reaches the clip.
+
+If a preset needs to be ready on the downbeat, place its clip a beat early so it has time to load.
 
 ## Browser support
 
