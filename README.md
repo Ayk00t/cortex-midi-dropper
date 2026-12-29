@@ -6,7 +6,7 @@ Find the change you want, drag it onto a MIDI track at the bar where it should h
 
 ## Why use it
 
-Changing a preset on a Quad Cortex takes three MIDI messages in the right order. Neural DSP offers a free pack of ready-made MIDI clips for this, but it holds more than 7,000 files in nested folders. This page puts the same clips in one searchable place, so you can find one in seconds.
+Changing a preset on a Quad Cortex takes three MIDI messages in the right order. Neural DSP offers a pack of ready-made MIDI clips for this, but it holds more than 7,000 files in nested folders. This page puts the same clips in one searchable place, so you can find one in seconds.
 
 ## What you can do
 
