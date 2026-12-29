@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QC MIDI Dropper</title>
+<meta name="description" content="Drag preset, scene and other MIDI changes for Quad Cortex, Quad Cortex mini and Nano Cortex straight into your DAW.">
+<style>
+:root{color-scheme:light dark;--bg:#e9ebec;--panel:#f7f8f8;--ink:#17191b;--dim:#565d63;--line:#c3c9cd;--body:#fff;--focus:#0b62c4;
+--Presets:#e0a526;--Scenes:#4fae6a;--Footswitches:#5b9bd8;--Expression:#d9774c;--Features:#a98bd6;--Slots:#4fb0ae;--Looper:#d8708f;--Grid:#4fb0ae;--Navigation:#e0a526;--Setup:#9aa3aa}
+@media(prefers-color-scheme:dark){:root{--bg:#17191b;--panel:#202326;--ink:#eceeef;--dim:#a2abb1;--line:#3b4146;--body:#2a2e32;--focus:#7db8ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar,main,footer{max-width:1180px;margin:auto;padding:0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-top:12px;padding-bottom:12px}
+h1{font-size:18px;margin:0;font-weight:700}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:focus-visible{outline-offset:-3px}
+[aria-pressed=true]{background:var(--ink)!important;color:var(--panel)!important}
+#q{flex:1;min-width:200px;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:var(--body)}
+nav{max-width:1180px;margin:auto;padding:0 20px 10px;display:flex;gap:16px;overflow-x:auto}
+nav a{color:var(--dim);text-decoration:none;white-space:nowrap;padding-bottom:2px;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--ink);text-shadow:0 0 .6px currentColor}nav a:hover{color:var(--ink)}
+main{padding-top:18px;padding-bottom:40px}
+section{scroll-margin-top:calc(var(--head,96px) + 14px);margin:0 0 34px}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:14px;margin:18px 0 8px;color:var(--dim);font-weight:600}
+.hint{margin:0 0 12px;color:var(--dim);max-width:70ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+select{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--body)}
+.banks{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;margin-bottom:14px}
+.banks button{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:4px 0;cursor:pointer;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+/* A tile is drawn like the MIDI region it becomes in the DAW. */
+.clip{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-width:0;text-align:left;padding:0;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--body);cursor:grab;user-select:none;-webkit-user-select:none}
+.clip:hover{border-color:var(--ink)}.clip:active{cursor:grabbing}
+.clip b{display:block;padding:5px 10px;background:var(--c);color:#17191b;font-weight:650;overflow-wrap:anywhere}
+.clip span{display:block;padding:5px 10px 0;overflow-wrap:anywhere}
+.clip small{display:block;padding:3px 10px 7px;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+/* The play button sits beside the draggable part, not inside it, so pressing it never starts a drag. */
+.cell{position:relative;min-width:0}.cell .clip{height:100%}.clip small{padding-right:36px}.slots .clip small{padding-right:27px!important}
+.try{position:absolute;right:3px;bottom:3px;width:26px;height:24px;padding:0;border:0;border-radius:4px;background:none;cursor:pointer;display:grid;place-items:center}
+.try::before{content:"";border:solid transparent;border-width:6px 0 6px 10px;border-left-color:currentColor}
+.try.on::before{border:0;width:10px;height:10px;background:currentColor}
+.try:hover,.try.on{background:var(--ink);color:var(--panel)}
+.live{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 24px}
+.live button{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:6px 12px;cursor:pointer}.live button:hover{border-color:var(--ink)}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:6px}
+#msg:empty{display:none}
+footer{color:var(--dim);font-size:13px;padding-bottom:70px}
+/* Grid rows follow the device: slots left to right, engage above bypass. */
+@media(min-width:1100px){.slots{grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column;gap:8px}.slots .clip b,.slots .clip small{padding-left:7px;padding-right:4px}.slots .clip b{font-size:14px}}
+@media(max-width:760px){.two{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar{gap:8px;padding-top:8px;padding-bottom:8px}.seg{width:100%}.seg button{flex:1;padding:6px 4px;font-size:14px}nav{padding-bottom:8px}}
+</style></head><body>
+<header><div class="bar"><h1>QC MIDI Dropper</h1>
+<div class="seg" id="devices" role="group" aria-label="Device"></div>
+<input id="q" type="search" placeholder="Search, for example 12C, scene b or plexi" aria-label="Search clips"></div>
+<nav id="nav" aria-label="Sections"></nav></header>
+<main><p class="hint" id="hint">Drag a clip onto a MIDI track that is routed to your device. Click a clip to download it instead.</p>
+<div class="live" id="live"></div><div id="view"></div></main>
+<footer>Clips are one bar long unless noted. They use MIDI channel 1, so set your track's output channel to match your device. This is an independent tool, not made or endorsed by Neural DSP.</footer>
+<div id="msg" role="status"></div>
+<script id="core">
+// ---- Clip catalogue and MIDI writer. No page code in this block, so it can be tested on its own. ----
+const FACTORY = `Brit 2203|Brit Plexi 100 Normal|US TWN Vibrato|Rols Jazz CH120|CA Tremo Red|EVH 101 III Red|Freeman 100 Rhythm|D-Cell H4 Ch3
+Brit Plexi 50 Patch|Brit TM45 Bright|OneStar Clean Tweed|PV505 Lead|Solo 100 Lead|UK C30 TopBoost|US DLX Vibrato|US SPR Normal
+Bass Flip Top 6464|Bass Flip Top 6666|Bass Super Valve|Brit Bass 50 Normal|Brit Bass 50 Patch|California Bass 400|G800K Bass|Watt Bass Right
+One Amp Does It All|Dano Sol|Pushed 20W|Dual Trverb|Free Man|D-Cell H4|UK Twang|Dual Amps And Cabs
+Egyptian Dream|Strat Ambience|Airy Reverbs|California Dream|Nashville Session|Everything I Need|Swiss Knife|Cinematic Shimmer
+Moody Clean|Toxic Synth|Grimacemonger|4 in 1|Wet Dry Wet|Bright Brit|Angels and Rainbows|Acoustic Sim 1
+John's Amp|Big Waves|Classic Pedalboard|Capture This|Father and Son|Necromangust|The Great Preset|Doom United
+Inferno|Numb Synth|Berlin Nights|Pitched Delays|CA Rec Shootout|Brit Plexi Shootout|SISO Shootout|US Shootout
+Dual Jazz|Intimate Clean|Squeaky Dream|Baritone Ambience|Straight to Chorus|Secret Service|Fish Out of Water|Double Deputy
+Hot EL34|Major Strat Vibes|Crunchy 2203|Squid vs. Vixen|Guess Who|Free Dry Wet|JayMP Bass|Fuzz This
+Single Coil Rock|Stereo Lead|Shredful Day|Brother in Arms|Solo Jam|HellFat|Write Your Best Riff|Fat and Forgiving
+Voolish|Clear Lead|3Xs Madness|Tight Metal X|Nestruction 1|Nestruction 2|Modern Power|Double Cabs
+Banger Fish|Balls With Power|Cat From Hell|Cali 3 Axes|Cali HiGain Preamps|Cali M2CPlus|Cali M3 Redstripe|Colossal Calis
+Fryed Sigmund|Crank Me Up|Cravin X|Comet|Custom 3SE|NoMatch|Paul's Lunchbox|Prince Bender
+Range Rocker|Uber Madness|VH Signature|Victor's Marshall|Victor's Mega Squid|We Love Herbie|Wet Rocker|Wet Thunder
+Pres and Power 1|Pres and Power 2|Pres and Power 3|Pres and Power 4|Pres and Power 5|Pres and Power 6|Pres and Power 7|Pres and Power 8
+Carolina Reaper|Godzilla|Sad But True|Forbidden Riff|Cliffs of Dover|Far Beyond The Sun|Message in a Bottle|Rosanna
+Nameless Streets|Jambi|Appetite|Frankenstrat|Austin Lead|Racer XOXO|Rain in Blood|Texas Blues
+You Have|The Imposter|Powerslave|Elegance|Helsinki Complex|Air Raid Vehicle|Expanse Anomality|Still Got The Blues
+High Voltage|Free Spirit's Fantasy|RATM|Heavy Halen|Perfect World|Piece of Mind|Unleash the Fury|Painkiller
+La Forever|Future Horn|Miller High Life|Miller Lite|Cory Wong Clean Rig|Cory Wong DI Rig|Multi Amp Pleasure|Smackwound
+Clean Your Toilet|Crunchy Yet Gainy|Shooting Star|Super Wet Dry|Spakley Meets Nosey|Slow Sol|California Ch3|Soul Collector
+The Kick|Space Pulse Synth|Helium Layers|Saruman|Cosmic Event|Inception|Gravity|Ambient Clean
+Dreams|Sunken Ships|Annoying Flute|Swell Canvas|Arctic Cave|Patch Send1 to Ret1|Loop Climber Express|Loop Shimmer Express
+Wild Buffalo|Brut Bass|Stereo Fuzz|Scoop My Amped|CA400 CH2|Watt Bass Normal|Bass Flip Top 6466|Bass Flip Top 6664
+Light Touch|Kick In The Subs|Blast|Don't Cross Me|SuperMegaMassiveBass|Grinder|Goliath|Hard Hitter
+Amped SV|Amped SV & Rodent|Amped V4B|Amped V4B & Rodent|Cali Basswalk|Cali BB750|Cali M6 Rifle|Darkglass AO900 1
+Darkglass AO900 2|Darkglass MT 900|Sin City|Tangerine Growl|Snakehair Bassmix 1|Snakehair Bassmix 2|Snakehair Bassmix 3|Snakehair Bassmix 4
+Deep Underground|Run Steve Run|Hysteria|Murder One|The Bass Tolls|Duff Bass|Hurry Geddy|Triple Bass
+One Note Arpeggiator|One Note Is A Chord|12 String Bass|Square Wave|Synthesque Bass|Jeremy|Spooky Bass|AutoWah
+Vocal 58|Voc58 Piezo Acc|Vocal Synth|AcGtr & Vocal|AcGtr Multiband|Poor Man's Double|12 String Gtr|AcGtr & Bass
+Go To Scene Mode|Go To Stomp Mode|Splitters And Mixers|4 Cable Method|7 Cable Method|9 Cable Method|2 Gtrs Switching|Reamp Example`.split(/[|\n]/);
+const BAR = 1920; // 4/4 at 480 ticks per beat
+const cc = (n, v) => [0xB0, n, v], pc = n => [0xC0, n];
+const pad = n => String(n).padStart(2, '0');
+const HEX = 'ABCDEFGH';
+
+// events: [tick, bytes] pairs, or [tick, 'marker text']
+function writeMidi(title, events, length) {
+  const vlq = n => { const o = [n & 127]; while (n >>= 7) o.unshift(n & 127 | 128); return o; };
+  const text = (type, s) => { const b = [...new TextEncoder().encode(s)]; return [0xFF, type, ...vlq(b.length), ...b]; };
+  const t = [0, ...text(3, title), 0, 0xFF, 0x58, 4, 4, 2, 24, 8];
+  let at = 0;
+  for (const [tick, e] of events) { t.push(...vlq(tick - at), ...(typeof e === 'string' ? text(6, e) : e)); at = tick; }
+  t.push(...vlq(length - at), 0xFF, 0x2F, 0);
+  const n = t.length;
+  return new Uint8Array([0x4D,0x54,0x68,0x64, 0,0,0,6, 0,0, 0,1, 1,0xE0, 0x4D,0x54,0x72,0x6B, n>>>24, n>>>16&255, n>>>8&255, n&255, ...t]);
+}
+// One message sits just after the bar line so DAWs keep the clip one bar long. Several are spaced so they arrive in order.
+const spaced = msgs => msgs.length === 1 ? [[1, msgs[0]]] : msgs.map((m, i) => [i * 10, m]);
+const sweep = (n, down) => Array.from({ length: 128 }, (_, i) => [i * 15, cc(n, down ? 127 - i : i)]);
+
+function clip(folder, group, label, msgs, opt = {}) {
+  const says = msgs.map(m => m[0] === 0xC0 ? `PC#${m[1]}` : `CC#${m[1]} Value ${m[2]}`).join(' - ');
+  const name = opt.name || `${opt.file || label} - ${opt.says || says}`;
+  const events = opt.events || spaced(msgs), length = opt.length || BAR;
+  return { folder, group, label, name, sub: opt.sub || '', search: `${opt.file || label} ${opt.sub || ''} ${opt.also || ''}`.toLowerCase(),
+    says: (opt.says || says).replace(/#/g, ' ').replace(/ Value /g, ' = ').replace(/ - /g, ', '),
+    events, bytes: () => writeMidi(name, events, length) };
+}
+
+const setlistName = s => s === 0 ? 'Factory Presets' : s === 1 ? 'My Presets' : `Setlist ${pad(s)}`;
+function presetClip(device, setlist, i) {
+  const per = device === 'mini' ? 4 : 8, bank = Math.floor(i / per) + 1, slot = bank + HEX[i % per];
+  const extra = setlist === 0 ? FACTORY[i] : '', sl = setlistName(setlist);
+  return clip(`02 Preset Recall - Full/${pad(setlist)} ${sl} (CC#32 Value ${setlist})/Bank ${pad(bank)}`, 'Presets', slot,
+    [cc(0, i >> 7), cc(32, setlist), pc(i & 127)], { file: `Preset ${slot}${extra ? ' ' + extra : ''} - ${sl}`, sub: extra || sl, also: `bank ${bank}` });
+}
+
+function linecheck(device) {
+  const out = [], q = device !== 'nano', mini = device === 'mini';
+  const bar = (n, title, evs) => { out.push([n * BAR, `${n + 1} ${title}`]); for (const [t, m] of evs) out.push([n * BAR + t, m]); };
+  const every = (step, msgs) => msgs.map((m, i) => [i * step, m]);
+  const upDown = n => [...Array.from({ length: 128 }, (_, i) => [i * 15 >> 1, cc(n, i)]),
+    ...Array.from({ length: 128 }, (_, i) => [960 + (i * 15 >> 1), cc(n, 127 - i)]), [1915, cc(n, 0)]];
+  if (!q) {
+    bar(0, 'Presets 01-04', [[1, pc(0)], [480, pc(1)], [960, pc(2)], [1440, pc(3)]]);
+    bar(1, 'Slot bypass: Capture, Cab-IR, FX 1, FX 2', every(240, [35, 36, 37, 38].flatMap(n => [cc(n, 0), cc(n, 127)])));
+    bar(2, 'EXP sweep', upDown(1));
+    bar(3, 'Tuner on and off', every(960, [cc(43, 127), cc(43, 0)]));
+    bar(4, 'RESET: Preset 01', [[1, pc(0)]]);
+    return clip('XX Linecheck', 'Setup', 'Linecheck', [], { name: 'Linecheck - 5 Bars - Presets 01-04', says: '5 bars', sub: 'Presets 01 to 04', events: out, length: 5 * BAR });
+  }
+  bar(0, 'Presets 1A-1D', [0, 1, 2, 3].flatMap(i => [[i * 480, cc(0, 0)], [i * 480 + 10, cc(32, 1)], [i * 480 + 20, pc(i)]]));
+  bar(1, mini ? 'Scenes A I-D II' : 'Scenes A-H', [...Array(8).keys()].flatMap(i => mini
+    ? [[i * 240, cc(64, i > 3 ? 127 : 0)], [i * 240 + 10, cc(43, i)]] : [[i * 240, cc(43, i)]]));
+  bar(2, 'EXP 1 sweep', upDown(1));
+  bar(3, 'EXP 2 sweep', upDown(2));
+  bar(4, 'Tuner + Gig View', every(480, [cc(45, 127), cc(45, 0), cc(46, 127), cc(46, 0)]));
+  bar(5, 'Next-Prev Preset + Grid Row 1 Slot 1', every(480, [cc(63, 1), cc(63, 0), cc(65, 10), cc(65, 15)]));
+  bar(6, 'Preset, Scene, Stomp modes', every(480, [0, 1, 2, 0].map(v => cc(47, v))));
+  bar(7, 'RESET: Preset 1A, Scene A, Tuner off, Gig View on', [[0, cc(0, 0)], [10, cc(32, 1)], [20, pc(0)],
+    ...(mini ? [[480, cc(64, 0)], [490, cc(43, 0)]] : [[480, cc(43, 0)]]), [960, cc(45, 0)], [1440, cc(46, 127)]]);
+  return clip('XX Linecheck', 'Setup', 'Linecheck', [], { name: 'Linecheck - 8 Bars - My Presets 1A-1D', says: '8 bars', sub: 'My Presets 1A to 1D', events: out, length: 8 * BAR });
+}
+
+function expression(folder, n, file) {
+  return [clip(folder, 'Expression', 'Heel', [cc(n, 0)], { file: `${file} Heel`, sub: file }),
+    clip(folder, 'Expression', 'Toe', [cc(n, 127)], { file: `${file} Toe`, sub: file }),
+    clip(folder, 'Expression', 'Sweep up', [], { file: `${file} Sweep Up`, sub: file, says: `CC#${n} Value 0-127`, events: sweep(n, false) }),
+    clip(folder, 'Expression', 'Sweep down', [], { file: `${file} Sweep Down`, sub: file, says: `CC#${n} Value 127-0`, events: sweep(n, true) })];
+}
+
+function commands(device) {
+  if (device === 'nano') {
+    const f1 = '03 Slot Bypass', list = [];
+    for (let i = 0; i < 64; i++) list.push(clip('01 Preset Recall', 'Presets', `Preset ${pad(i + 1)}`, [pc(i)]));
+    list.push(...expression('02 Expression', 1, 'EXP'));
+    [['Input Gate', 34], ['Capture', 35], ['Cab-IR', 36], ['FX Slot 1', 37], ['FX Slot 2', 38], ['FX Slot 3', 39], ['FX Slot 4', 40], ['FX Slot 5', 41]]
+      .forEach(([l, n]) => list.push(clip(f1, 'Slots', `${l} On`, [cc(n, 127)]), clip(f1, 'Slots', `${l} Off`, [cc(n, 0)])));
+    list.push(clip('04 Utility', 'Features', 'Tap Tempo', [cc(42, 127)]), clip('04 Utility', 'Features', 'Tuner On', [cc(43, 127)]),
+      clip('04 Utility', 'Features', 'Tuner Off', [cc(43, 0)]), linecheck(device));
+    return list;
+  }
+  const mini = device === 'mini', list = [];
+  const pos = i => mini ? `${HEX[i % 4]} ${i > 3 ? 'II' : 'I'}` : HEX[i];
+  const nav = '01 Preset Navigation', lx = '07 Looper X';
+  for (let i = 0; i < 8; i++) list.push(clip('03 Scenes', 'Scenes', `Scene ${pos(i)}`, mini ? [cc(64, i > 3 ? 127 : 0), cc(43, i)] : [cc(43, i)]));
+  for (let i = 0; i < 8; i++) list.push(clip('05 Footswitches', 'Footswitches', `Footswitch ${pos(i)}`, [cc(35 + i, 127)]));
+  list.push(...expression('04 Expression', 1, 'EXP 1'), ...expression('04 Expression', 2, 'EXP 2'));
+  const feature = (l, n, v) => list.push(clip('06 Features', 'Features', l, [cc(n, v)]));
+  feature('Tuner Open', 45, 127); feature('Tuner Close', 45, 0); feature('Gig View Open', 46, 127); feature('Gig View Close', 46, 0);
+  feature('Preset Mode', 47, 0); feature('Scene Mode', 47, 1); feature('Stomp Mode', 47, 2); feature('Tempo', 44, 127);
+  if (mini) { feature('Page I', 64, 0); feature('Page II', 64, 127); }
+  const loop = (g, l, n, v) => list.push(clip(lx, 'Looper X', l, [cc(n, v)], { sub: g }));
+  [['Looper X Open', 48, 127], ['Looper X Close', 48, 0], ['Record-Overdub Toggle', 53, 127], ['Stop Recording', 53, 0], ['Play-Stop Toggle', 54, 127],
+   ['Undo-Redo Toggle', 56, 127], ['Punch In-Out Toggle', 52, 127], ['Punch Out', 52, 0]].forEach(a => loop('Transport', ...a));
+  [['Reverse Toggle', 55, 127], ['Half Speed Toggle', 51, 127], ['One Shot Toggle', 50, 127], ['Duplicate Toggle', 49, 127], ['Duplicate Mode Free', 57, 0],
+   ['Duplicate Mode Sync', 57, 1], ['MIDI Clock Start Free', 59, 0], ['MIDI Clock Start Sync', 59, 1], ['Perform Mode', 60, 0], ['Parameters Mode', 60, 1]].forEach(a => loop('Playback and modes', ...a));
+  ['Off', '1 Beat', '2 Beats', '3 Beats', '4 Beats', '5 Beats', '6 Beats', '7 Beats', '8 Beats', '16 Beats'].forEach((l, v) => loop('Quantize', `Quantize ${l}`, 58, v));
+  ['Grid', 'In 1', 'In 2', 'Ret 1', 'Ret 2', 'In 1+2', 'Ret 1+2', 'Out 1', 'Out 2', 'Out 3', 'Out 4', 'Out 1+2', 'Out 3+4', 'Multi Out'].forEach((l, v) => loop('Routing', `Routing ${l}`, 61, v));
+  for (let r = 1; r < 5; r++) {
+    const g = (l, v) => list.push(clip(`${pad(r + 8)} Grid Row ${r}`, 'Grid', l, [cc(64 + r, v)], { file: `Row ${r} ${l}`, sub: `Row ${r}` }));
+    for (let s = 1; s < 9; s++) { g(`Slot ${s} Engage`, s * 10 + 5); g(`Slot ${s} Bypass`, s * 10); }
+    g('Input Gate On', 5); g('Input Gate Off', 0); g('Mute On', 95); g('Mute Off', 90); g('Solo On', 105); g('Solo Off', 100);
+  }
+  list.push(clip(nav, 'Navigation', 'Next Preset', [cc(63, 1)]), clip(nav, 'Navigation', 'Previous Preset', [cc(63, 0)]),
+    clip(nav, 'Navigation', 'Bank MSB - Presets 1-128', [cc(0, 0)]), clip(nav, 'Navigation', 'Bank MSB - Presets 129-256', [cc(0, 1)]));
+  for (let s = 0; s < 13; s++) list.push(clip(nav, 'Navigation', s < 2 ? `Setlist - ${setlistName(s)}` : setlistName(s), [cc(32, s)]));
+  list.push(linecheck(device), clip('08 MIDI Settings', 'Setup', 'Ignore Duplicate PC On', [cc(62, 127)]), clip('08 MIDI Settings', 'Setup', 'Ignore Duplicate PC Off', [cc(62, 0)]));
+  return list;
+}
+function catalogue(device) {
+  const list = commands(device);
+  if (device !== 'nano') for (let s = 0; s < 13; s++) for (let i = 0; i < 256; i++) list.push(presetClip(device, s, i));
+  return list;
+}
+</script>
+<script>
+const DEVICES = { qc: 'Quad Cortex', mini: 'Quad Cortex mini', nano: 'Nano Cortex' };
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const state = { device: 'qc', setlist: 1, bank: 1, port: '', channel: 1 };
+try { Object.assign(state, JSON.parse(localStorage.getItem('qc-dropper') || '{}')); } catch {}
+if (!DEVICES[state.device]) state.device = 'qc';
+if (!(state.channel >= 1 && state.channel <= 16)) state.channel = 1;
+const save = () => { try { localStorage.setItem('qc-dropper', JSON.stringify(state)); } catch {} };
+const cache = {}, all = () => cache[state.device] ||= catalogue(state.device);
+
+let timer;
+function say(text) { $('msg').textContent = text; clearTimeout(timer); timer = setTimeout(() => $('msg').textContent = '', 3500); }
+const dataUrl = c => 'data:audio/midi;base64,' + btoa(String.fromCharCode(...c.bytes()));
+
+function tile(c, showSub = true) {
+  const b = el('button', { className: 'clip', type: 'button', draggable: true, title: c.name }, el('b', {}, c.label));
+  b.style.setProperty('--c', `var(--${c.group.split(' ')[0]})`);
+  if (showSub && c.sub) b.append(el('span', {}, c.sub));
+  b.append(el('small', {}, c.says));
+  b.addEventListener('dragstart', e => {
+    e.dataTransfer.effectAllowed = 'copy';
+    e.dataTransfer.setData('DownloadURL', `audio/midi:${c.name}.mid:${dataUrl(c)}`);
+  });
+  b.addEventListener('click', () => { el('a', { href: dataUrl(c), download: c.name + '.mid' }).click(); say('Downloaded ' + c.name); });
+  const t = el('button', { className: 'try', type: 'button', title: 'Try it on your device', ariaLabel: `Try ${c.name}` });
+  t.addEventListener('click', () => tryClip(c, t));
+  return el('div', { className: 'cell' }, b, t);
+}
+
+// ---- Try it: sends a clip's messages straight to the device with the Web MIDI API ----
+let midi = null, playing = null;
+const outputs = () => midi ? [...midi.outputs.values()].filter(o => o.state === 'connected') : [];
+const output = () => outputs().find(o => o.id === state.port);
+function drawLive() {
+  const list = outputs();
+  // Pick a port by itself only when its name says it is a Cortex, so nothing is sent to other gear by accident.
+  if (midi && !output()) state.port = list.find(o => /cortex/i.test(o.name))?.id || '';
+  if (!midi) return $('live').replaceChildren(el('button', { type: 'button', textContent: 'Connect device', onclick: connect }), el('span', {}, 'to hear a change with its play button before you place it.'));
+  const port = el('select', { onchange: () => { stopTry(); state.port = port.value; save(); } }, el('option', { value: '' }, list.length ? 'Choose your device' : 'No MIDI devices found'), ...list.map(o => el('option', { value: o.id }, o.name)));
+  port.value = state.port;
+  const channel = el('select', { onchange: () => { stopTry(); state.channel = +channel.value; save(); } }, ...Array.from({ length: 16 }, (_, i) => el('option', { value: i + 1 }, i + 1)));
+  channel.value = state.channel;
+  $('live').replaceChildren(el('label', {}, 'Play buttons send to ', port), el('label', {}, 'on channel ', channel));
+}
+async function connect() {
+  if (!navigator.requestMIDIAccess) { say('This browser cannot send live MIDI. Try Brave or Chrome.'); return; }
+  try { midi = await navigator.requestMIDIAccess(); }
+  catch { say('MIDI access was blocked. Allow MIDI for this page in the browser\'s site settings, then try again.'); return; }
+  midi.onstatechange = () => { if (playing && !output()) stopTry(); drawLive(); };
+  drawLive();
+}
+function stopTry() {
+  if (!playing) return;
+  playing.timers.forEach(clearTimeout); playing.button.classList.remove('on'); playing = null;
+}
+async function tryClip(c, button) {
+  const again = playing?.button === button;
+  stopTry();
+  if (again) return;
+  if (!midi) { await connect(); if (!midi) return; }
+  const out = output();
+  if (!out) { say(outputs().length ? 'Choose your device at the top of the page first.' : 'No MIDI device found. Connect it by USB and switch it on.'); $('live').scrollIntoView({ block: 'center' }); return; }
+  const ms = 500 / 480, notes = c.events.filter(([, m]) => typeof m !== 'string'), start = notes[0][0]; // plays at 120 BPM
+  const send = m => { try { out.send([m[0] | state.channel - 1, ...m.slice(1)]); } catch { stopTry(); say('The device stopped responding. Check its connection.'); } };
+  playing = { button, timers: [] };
+  const run = playing;
+  button.classList.add('on');
+  for (const [tick, m] of notes) run.timers.push(setTimeout(send, (tick - start) * ms, m));
+  run.timers.push(setTimeout(() => { if (playing === run) stopTry(); }, Math.max(250, (notes.at(-1)[0] - start) * ms + 20)));
+  say(`Sent ${c.name} to ${out.name}`);
+}
+const grid = (list, cls = '', sub = true) => el('div', { className: 'grid ' + cls }, ...list.map(c => tile(c, sub)));
+const section = (title, ...kids) => el('section', { id: title.toLowerCase().replace(/\W+/g, '-') }, el('h2', {}, title), ...kids);
+
+function presets() {
+  if (state.device === 'nano') return section('Presets', grid(all().filter(c => c.group === 'Presets')));
+  const per = state.device === 'mini' ? 4 : 8, count = 256 / per;
+  if (!(state.bank >= 1 && state.bank <= count)) state.bank = 1;
+  if (!(state.setlist >= 0 && state.setlist <= 12)) state.setlist = 1;
+  const holder = el('div'), banks = el('div', { className: 'banks', role: 'group', ariaLabel: 'Bank' });
+  const draw = () => {
+    [...banks.children].forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === state.bank));
+    holder.replaceChildren(grid(Array.from({ length: per }, (_, i) => presetClip(state.device, state.setlist, (state.bank - 1) * per + i)), 'four'));
+    save();
+  };
+  for (let i = 1; i <= count; i++) banks.append(el('button', { type: 'button', textContent: i, ariaLabel: `Bank ${i}`, onclick: () => { state.bank = i; draw(); } }));
+  const pick = el('select', { onchange: () => { state.setlist = +pick.value; draw(); } }, ...Array.from({ length: 13 }, (_, s) => el('option', { value: s }, setlistName(s))));
+  pick.value = state.setlist;
+  draw();
+  return section('Presets', el('div', { className: 'tools' }, el('label', {}, 'Setlist ', pick), el('span', {}, 'Then choose a bank:')), banks, holder);
+}
+function render() {
+  stopTry();
+  jumped = null; queueMicrotask(markSection);
+  const words = $('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean), view = $('view');
+  [...$('devices').children].forEach(b => b.setAttribute('aria-pressed', b.value === state.device));
+  if (words.length) {
+    // Each word must start a word in the clip's name, so "2c" does not match "12C".
+    const hits = all().filter(c => { const t = c.search.split(/[\s-]+/); return words.every(w => t.some(x => x.startsWith(w))); });
+    view.replaceChildren(section(hits.length ? `${hits.length} ${hits.length === 1 ? 'clip' : 'clips'} found` : 'No clips found',
+      hits.length ? grid(hits.slice(0, 80)) : el('p', {}, 'Try a preset slot such as 12C, or a command such as tuner.'),
+      ...(hits.length > 80 ? [el('p', {}, 'Showing the first 80. Add another word to narrow it down.')] : [])));
+    return;
+  }
+  const by = g => all().filter(c => c.group === g), parts = [presets()];
+  const split = (g, cls) => Object.entries(Object.groupBy ? Object.groupBy(by(g), c => c.sub) : by(g).reduce((o, c) => ((o[c.sub] ||= []).push(c), o), {}))
+    .flatMap(([k, v]) => [el('h3', {}, k), grid(v, cls, false)]);
+  if (state.device === 'nano') parts.push(section('Slots', grid(by('Slots'), 'four')), section('Expression', grid(by('Expression'), 'four', false)), section('Features', grid(by('Features'))));
+  else {
+    parts.push(el('div', { className: 'two' }, section('Scenes', grid(by('Scenes'), 'four')), section('Footswitches', grid(by('Footswitches'), 'four'))),
+      section('Expression', ...split('Expression', 'four')), section('Features', grid(by('Features'))),
+      section('Grid', ...split('Grid', 'slots')), section('Looper X', ...split('Looper X')), section('Navigation', grid(by('Navigation'))));
+  }
+  parts.push(section('Setup', grid(by('Setup'))));
+  view.replaceChildren(...parts);
+  $('nav').replaceChildren(...[...view.querySelectorAll('section')].map(s => el('a', { href: '#' + s.id }, s.firstChild.textContent)));
+}
+for (const [k, l] of Object.entries(DEVICES)) $('devices').append(el('button', { type: 'button', value: k, textContent: l, onclick: () => { state.device = k; state.bank = 1; save(); const q = $('q').value; $('q').value = ''; render(); if (q) { $('q').value = q; render(); } } }));
+$('q').addEventListener('input', () => { render(); scrollTo(0, 0); });
+// Marks the section being read. The reading line sits under the header and slides down over the last
+// screenful, so short sections at the end of the page get their turn too. Side-by-side sections are both marked.
+let jumped = null; // a clicked link stays marked until the page is scrolled away from where it landed
+function markSection() {
+  const links = [...$('nav').children], top = document.querySelector('header').offsetHeight + 24;
+  if (jumped && Math.abs(scrollY - jumped.y) > 2) jumped = null;
+  const max = document.documentElement.scrollHeight - innerHeight, span = Math.min(innerHeight, max);
+  const line = top + (span > 0 ? (innerHeight - top) * Math.max(0, 1 - (max - scrollY) / span) : 0);
+  const tops = links.map(a => document.querySelector(a.hash)?.getBoundingClientRect().top ?? Infinity);
+  const at = Math.max(Math.min(...tops), ...tops.filter(t => t <= line)); // the first section, until another is reached
+  links.forEach((a, i) => {
+    const on = !$('q').value.trim() && (jumped ? a.hash === jumped.hash : Math.abs(tops[i] - at) < 2);
+    if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+  });
+  const now = $('nav').querySelector('[aria-current]');
+  if (now) $('nav').scrollLeft = now.offsetLeft - $('nav').offsetLeft - ($('nav').clientWidth - now.offsetWidth) / 2;
+}
+addEventListener('scroll', markSection, { passive: true });
+addEventListener('resize', markSection);
+// The section links stay visible during a search. Using one ends the search and jumps to that section.
+$('nav').addEventListener('click', e => { if (!e.target.hash) return;
+  const hash = e.target.hash;
+  if ($('q').value) { $('q').value = ''; render(); }
+  // The browser jumps right after this handler, so note where it landed on the next frame.
+  requestAnimationFrame(() => { jumped = { hash, y: scrollY }; markSection(); }); });
+new ResizeObserver(() => document.documentElement.style.setProperty('--head', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));
+if (/firefox/i.test(navigator.userAgent)) $('hint').textContent = 'Firefox cannot drag clips straight into a DAW. Click a clip to download it, or open this page in Brave or Chrome to drag.';
+drawLive();
+render();
+</script></body></html>

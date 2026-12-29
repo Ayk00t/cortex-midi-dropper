@@ -1,0 +1,10 @@
+# The site is one static page, so there is nothing to build.
+[build]
+  publish = "public"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Live MIDI is used by the play buttons on this page only.
+    Permissions-Policy = "midi=(self)"
+    X-Content-Type-Options = "nosniff"
