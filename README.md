@@ -24,4 +24,8 @@ Open `public/index.html` in a browser. After changing the command list or the MI
 
 Netlify serves the `public` folder, as set in `netlify.toml`. Leave the build command empty.
 
+## License
+
+[MIT](LICENSE). It covers the code in this repository, not Neural DSP's product or preset names.
+
 This is an independent project, not made or endorsed by Neural DSP.
