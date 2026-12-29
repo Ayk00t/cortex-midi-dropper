@@ -1,4 +1,4 @@
-# QC MIDI Dropper
+# Cortex MIDI Dropper
 
 Change presets, scenes and effects on your Neural DSP Cortex from your DAW timeline, without programming MIDI by hand.
 
