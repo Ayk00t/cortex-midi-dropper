@@ -28,7 +28,7 @@ If a preset needs to be ready on the downbeat, place its clip a beat early so it
 
 ## Browser support
 
-Dragging out of the page uses `DownloadURL`, a Chromium feature, so use Brave, Chrome or another Chromium browser. It has been tested with Brave and Logic on a Mac. Firefox can download clips but not drag them. The play buttons need a browser with the Web MIDI API.
+Dragging out of the page uses `DownloadURL`, a Chromium feature, so it needs Chrome, Brave or another Chromium browser. **Known problem:** dragging from Brave straight into Logic on a Mac does not work yet. Until that is solved, click a clip to download it and drag the downloaded file. Firefox and Safari can download clips but not drag them. The play buttons need a browser with the Web MIDI API.
 
 ## How it works
 
