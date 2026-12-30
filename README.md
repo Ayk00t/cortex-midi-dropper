@@ -12,7 +12,7 @@ Changing a preset on a Quad Cortex takes three MIDI messages in the right order.
 
 ## What you can do
 
-- **Click** a clip to download it, then drag it from your browser's downloads list onto a DAW track. Some browsers can also drag it **straight** from the page.
+- **Click** a clip to download it, then drag it from your browser's downloads list onto a DAW track. Some DAWs may also take it **straight** from the page.
 - **Try** a change on a connected device with the play button before you place it.
 - **Search** by slot, name or command, such as `12C`, `scene b` or `plexi`.
 - **Control** more than presets: scenes, footswitches, expression sweeps, tuner, tempo, grid blocks and Looper X on the Quad Cortex models, and slot bypass, expression, tuner and tempo on Nano Cortex.
@@ -28,7 +28,7 @@ If a preset needs to be ready on the downbeat, place its clip a beat early so it
 
 ## Browser support
 
-Clicking to download works in any modern browser. Dragging straight from the page uses `DownloadURL`, which only Chromium browsers support, and the DAW has to accept it too. From Brave into Logic on a Mac it does not work: Brave reports the drop as accepted, but no clip appears. The play buttons need a browser with the Web MIDI API.
+Clicking to download works in any modern browser. Dragging straight from the page uses `DownloadURL`, which only Chromium browsers support, and the DAW has to accept it too. From Chrome or Brave into Logic on a Mac it does not work: the drop is accepted, but the browser's download fails ("Something went wrong") and no clip appears. The play buttons need a browser with the Web MIDI API.
 
 ## How it works
 

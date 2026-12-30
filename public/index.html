@@ -58,7 +58,7 @@ footer{color:var(--dim);font-size:13px;padding-bottom:70px}
 <div class="seg" id="devices" role="group" aria-label="Device"></div>
 <input id="q" type="search" placeholder="Search, for example 12C, scene b or plexi" aria-label="Search clips"></div>
 <nav id="nav" aria-label="Sections"></nav></header>
-<main><p class="hint" id="hint"><b>Click a clip, then drag it from your browser's downloads list onto a MIDI track</b> that is routed to your device. In some browsers you can also drag a clip straight from this page.</p>
+<main><p class="hint" id="hint"><b>Click a clip, then drag it from your browser's downloads list onto a MIDI track</b> that is routed to your device. Some DAWs may also take a clip dragged straight from this page, but Logic doesn't when you use Chrome or Brave.</p>
 <div class="live" id="live"></div><div id="view"></div></main>
 <footer>Clips are one bar long unless noted. They use MIDI channel 1, so set your track's output channel to match your device. This is an independent tool, not made or endorsed by Neural DSP.</footer>
 <div id="msg" role="status"></div>
@@ -236,7 +236,7 @@ function tile(c, showSub = true) {
     e.dataTransfer.effectAllowed = 'copy';
     e.dataTransfer.setData('DownloadURL', `audio/midi:${c.name}.mid:${dataUrl(c)}`);
   });
-  // Some browsers report a successful drop although the DAW never gets the clip, as Brave does with Logic. So offer the way that works.
+  // Chrome and Brave report a successful drop on Logic, but their download then fails and no clip appears. So offer the way that works.
   b.addEventListener('dragend', () => say('No clip on your track? Click it here instead, then drag it from the downloads list.', 6000));
   b.addEventListener('click', () => { el('a', { href: dataUrl(c), download: c.name + '.mid' }).click(); say('Downloaded. Now drag it from the downloads list onto your track.', 6000); });
   const t = el('button', { className: 'try', type: 'button', title: 'Try it on your device', ariaLabel: `Try ${c.name}` });
