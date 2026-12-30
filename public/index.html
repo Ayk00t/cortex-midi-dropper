@@ -25,6 +25,7 @@ nav a{color:var(--dim);text-decoration:none;white-space:nowrap;padding-bottom:2p
 main{padding-top:18px;padding-bottom:40px}
 section{scroll-margin-top:calc(var(--head,96px) + 14px);margin:0 0 34px}
 h2{font-size:19px;margin:0 0 10px}h3{font-size:14px;margin:18px 0 8px;color:var(--dim);font-weight:600}
+.warn{color:var(--ink)!important;border:2px solid var(--Presets);border-radius:6px;padding:10px 14px}
 .hint{margin:0 0 12px;color:var(--dim);max-width:70ch}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
 select{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--body)}
@@ -358,7 +359,11 @@ $('nav').addEventListener('click', e => { if (!e.target.hash) return;
   // The browser jumps right after this handler, so note where it landed on the next frame.
   requestAnimationFrame(() => { jumped = { hash, y: scrollY }; markSection(); }); });
 new ResizeObserver(() => document.documentElement.style.setProperty('--head', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));
-if (/firefox/i.test(navigator.userAgent)) $('hint').textContent = 'Firefox cannot drag clips straight into a DAW. Click a clip to download it, or open this page in Brave or Chrome to drag.';
+// Dragging a file out of a page only works in Chromium browsers. Others ignore it silently, so say it up front.
+if (!/chrom(e|ium)\//i.test(navigator.userAgent)) {
+  $('hint').textContent = 'This browser cannot drag clips into a DAW. Open this page in Brave or Chrome to drag, or click a clip to download it and drag the downloaded file.';
+  $('hint').classList.add('warn');
+}
 drawLive();
 render();
 </script></body></html>
