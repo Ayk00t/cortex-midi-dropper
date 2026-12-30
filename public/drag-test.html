@@ -10,13 +10,14 @@ h1{font-size:24px}h2{font-size:18px;margin:32px 0 4px}p{margin:4px 0 12px}
 .clip{padding:14px 18px;border:2px solid #2a7d6b;border-radius:8px;cursor:grab;user-select:none;-webkit-user-select:none;font-weight:600;color:inherit;text-decoration:none}
 .clip:focus-visible{outline:3px solid #2a7d6b;outline-offset:2px}
 #log{margin-top:32px;padding:12px;border:1px solid #8888;border-radius:8px;min-height:24px}
+iframe{border:0;width:100%;height:76px;display:block}
 </style></head><body>
 <h1>Drag test: MIDI clips into Logic</h1>
 <p>Your browser: <b id="who"></b></p>
 <p>Drag one clip from each row onto a track in Logic, and note which rows put a clip on the track.</p>
-<h2>Row A</h2><div class="row" id="a"></div>
-<h2>Row B</h2><div class="row" id="b"></div>
-<h2>Row C</h2><div class="row" id="c"></div>
+<h2>Row D</h2><iframe id="d" title="Row D"></iframe>
+<h2>Row E</h2><iframe id="e" title="Row E" sandbox="allow-scripts allow-downloads"></iframe>
+<h2>Row A</h2><p>The same as before, to compare.</p><div class="row" id="a"></div>
 <div id="log" role="status">Nothing dragged yet.</div>
 <script>
 const CLIPS=[
@@ -39,13 +40,22 @@ const log=m=>document.getElementById('log').textContent=m;
 for(const clip of CLIPS){
  const bytes=makeMidi(clip),file=clip.name+'.mid';
  const urls={a:'data:audio/midi;base64,'+btoa(String.fromCharCode(...bytes)),b:URL.createObjectURL(new Blob([bytes],{type:'audio/midi'})),c:new URL('drag-test/'+clip.file,location.href).href};
- for(const k of ['a','b','c']){
+ for(const k of ['a']){
   const d=document.createElement('div');d.className='clip';d.draggable=true;d.textContent=clip.label;
   d.addEventListener('dragstart',e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('DownloadURL','audio/midi:'+file+':'+urls[k]);log('Dragging '+clip.label+' (row '+k.toUpperCase()+')')});
   d.addEventListener('dragend',e=>log(clip.label+' (row '+k.toUpperCase()+') released. The browser reports: '+(e.dataTransfer.dropEffect==='none'?'not accepted':'accepted')+'.'));
   document.getElementById(k).append(d);
  }
 }
+// Rows D and E send no referrer. Row E also has no website origin, which is closest to a page opened from disk.
+const inner=k=>`<!DOCTYPE html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><style>${document.querySelector('style').textContent} body{margin:4px 0;padding:0;max-width:none}</style><div class="row">`
+ +CLIPS.map((c,i)=>`<div class="clip" draggable="true" data-i="${i}">${c.label}</div>`).join('')
+ +`</div><script>const L=${JSON.stringify(CLIPS.map(c=>[c.label,'audio/midi:'+c.name+'.mid:data:audio/midi;base64,'+btoa(String.fromCharCode(...makeMidi(c)))]))};
+document.querySelectorAll('.clip').forEach((d,i)=>{d.ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('DownloadURL',L[i][1])};
+d.ondragend=e=>parent.postMessage(L[i][0]+' (row ${k}) released. The browser reports: '+(e.dataTransfer.dropEffect==='none'?'not accepted':'accepted')+'.','*')})<\/script>`;
+document.getElementById('d').srcdoc=inner('D');
+document.getElementById('e').src='data:text/html;charset=utf-8,'+encodeURIComponent(inner('E'));
+addEventListener('message',e=>{if(typeof e.data==='string'&&/\(row [DE]\)/.test(e.data))log(e.data)});
 const ua=navigator.userAgent,v=(ua.match(/(?:Chrome|Version|Firefox)\/[\d.]+/)||[''])[0];
 document.getElementById('who').textContent=(navigator.brave?'Brave':/Electron/.test(ua)?'a browser inside another app':/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome or similar':/Firefox/.test(ua)?'Firefox':'Safari or similar')+(v?' ('+v+')':'');
 </script></body></html>
