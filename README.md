@@ -12,7 +12,7 @@ Changing a preset on a Quad Cortex takes three MIDI messages in the right order.
 
 ## What you can do
 
-- **Drag** a clip from the page straight onto a DAW track, or **click** it to download the `.mid` file.
+- **Click** a clip to download it, then drag it from your browser's downloads list onto a DAW track. Some browsers can also drag it **straight** from the page.
 - **Try** a change on a connected device with the play button before you place it.
 - **Search** by slot, name or command, such as `12C`, `scene b` or `plexi`.
 - **Control** more than presets: scenes, footswitches, expression sweeps, tuner, tempo, grid blocks and Looper X on the Quad Cortex models, and slot bypass, expression, tuner and tempo on Nano Cortex.
@@ -21,14 +21,14 @@ Changing a preset on a Quad Cortex takes three MIDI messages in the right order.
 
 1. Connect your device to your computer by USB.
 2. In your DAW, create a MIDI track and send it to your device. Set the track's MIDI channel to the channel your device receives on.
-3. Open the page, choose your device and drag a clip onto the track.
+3. Open the page, choose your device and click a clip. Drag it from your browser's downloads list onto the track.
 4. Press play. The change happens when the playhead reaches the clip.
 
 If a preset needs to be ready on the downbeat, place its clip a beat early so it has time to load.
 
 ## Browser support
 
-Dragging out of the page uses `DownloadURL`, a Chromium feature, so it needs Chrome, Brave or another Chromium browser. **Known problem:** dragging from Brave straight into Logic on a Mac does not work yet. Until that is solved, click a clip to download it and drag the downloaded file. Firefox and Safari can download clips but not drag them. The play buttons need a browser with the Web MIDI API.
+Clicking to download works in any modern browser. Dragging straight from the page uses `DownloadURL`, which only Chromium browsers support, and the DAW has to accept it too. From Brave into Logic on a Mac it does not work: Brave reports the drop as accepted, but no clip appears. The play buttons need a browser with the Web MIDI API.
 
 ## How it works
 
