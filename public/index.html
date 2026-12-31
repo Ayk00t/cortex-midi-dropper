@@ -47,6 +47,8 @@ select{padding:6px 10px;border:1px solid var(--line);border-radius:6px;backgroun
 .try:hover,.try.on{background:var(--ink);color:var(--panel)}
 .live{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 24px}
 .live button{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:6px 12px;cursor:pointer}.live button:hover{border-color:var(--ink)}
+.page{display:inline-block;margin:0 0 14px;padding:12px 18px;border:2px dashed var(--dim);border-radius:6px;background:var(--body);color:inherit;text-decoration:none;user-select:none;-webkit-user-select:none}
+.page[draggable=true]{cursor:grab}.page:hover{border-color:var(--ink)}.page small{display:block;color:var(--dim)}ol.hint{padding-left:20px}
 #msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:6px}
 #msg:empty{display:none}
 footer{color:var(--dim);font-size:13px;padding-bottom:70px}
@@ -59,7 +61,13 @@ footer{color:var(--dim);font-size:13px;padding-bottom:70px}
 <input id="q" type="search" placeholder="Search, for example 12C, scene b or plexi" aria-label="Search clips"></div>
 <nav id="nav" aria-label="Sections"></nav></header>
 <main><p class="hint" id="hint"><b>Click a clip, then drag it from your browser's downloads list onto a MIDI track</b> that is routed to your device. Some DAWs may also take a clip dragged straight from this page, but Logic doesn't when you use Chrome or Brave.</p>
-<div class="live" id="live"></div><div id="view"></div></main>
+<div class="live" id="live"></div><div id="view"></div>
+<section id="local-copy"><h2>Local copy</h2>
+<p class="hint">This whole page is one file that also works without internet. Drag it to your desktop, or click it to download it.</p>
+<a class="page" id="page" href="/" download="Cortex MIDI Dropper.html"><b>Cortex MIDI Dropper.html</b><small>Web page</small></a>
+<ol class="hint"><li>Double-click the saved file. It opens in your browser.</li>
+<li>Use it just like the website: click a clip, then drag it from the downloads list onto your track.</li>
+<li>A saved copy doesn't update itself. Come back here now and then for a new one.</li></ol></section></main>
 <footer>Clips are one bar long unless noted. They use MIDI channel 1, so set your track's output channel to match your device. This is an independent tool, not made or endorsed by Neural DSP.</footer>
 <div id="msg" role="status"></div>
 <script id="core">
@@ -330,7 +338,7 @@ function render() {
   }
   parts.push(section('Setup', grid(by('Setup'))));
   view.replaceChildren(...parts);
-  $('nav').replaceChildren(...[...view.querySelectorAll('section')].map(s => el('a', { href: '#' + s.id }, s.firstChild.textContent)));
+  $('nav').replaceChildren(...[...document.querySelectorAll('main section')].map(s => el('a', { href: '#' + s.id }, s.firstChild.textContent)));
 }
 for (const [k, l] of Object.entries(DEVICES)) $('devices').append(el('button', { type: 'button', value: k, textContent: l, onclick: () => { state.device = k; state.bank = 1; save(); const q = $('q').value; $('q').value = ''; render(); if (q) { $('q').value = q; render(); } } }));
 $('q').addEventListener('input', () => { render(); scrollTo(0, 0); });
@@ -360,6 +368,18 @@ $('nav').addEventListener('click', e => { if (!e.target.hash) return;
   // The browser jumps right after this handler, so note where it landed on the next frame.
   requestAnimationFrame(() => { jumped = { hash, y: scrollY }; markSection(); }); });
 new ResizeObserver(() => document.documentElement.style.setProperty('--head', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));
+// The local copy is this same page. A copy opened from disk has no need to offer itself again.
+if (location.protocol === 'file:') $('local-copy').remove();
+else {
+  const page = $('page');
+  page.draggable = /chrom(e|ium)\//i.test(navigator.userAgent); // elsewhere a drag would only make a bookmark
+  if (!page.draggable) page.previousElementSibling.textContent = 'This whole page is one file that also works without internet. Click it to download it.';
+  page.addEventListener('dragstart', e => {
+    e.dataTransfer.clearData();
+    e.dataTransfer.effectAllowed = 'copy';
+    e.dataTransfer.setData('DownloadURL', `text/html:${page.download}:${page.href}`);
+  });
+}
 drawLive();
 render();
 </script></body></html>

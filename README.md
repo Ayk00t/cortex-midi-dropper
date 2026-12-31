@@ -26,6 +26,16 @@ Changing a preset on a Quad Cortex takes three MIDI messages in the right order.
 
 If a preset needs to be ready on the downbeat, place its clip a beat early so it has time to load.
 
+## Keep a local copy
+
+The whole page is one file, and it also works without internet.
+
+1. Open [the site](https://cortex-midi-dropper.netlify.app/#local-copy) and go to **Local copy**. In Chrome or Brave, drag the page file to your desktop. In any browser, click it to download it.
+2. Double-click the saved file to open it in your browser.
+3. Use it just like the website.
+
+A local copy has the same limits on dragging as the website, and it doesn't update itself. Download it again to get a newer version.
+
 ## Browser support
 
 Clicking to download works in any modern browser. Dragging straight from the page uses `DownloadURL`, which only Chromium browsers support, and the DAW has to accept it too. From Chrome or Brave into Logic on a Mac it does not work: the drop is accepted, but the browser's download fails ("Something went wrong") and no clip appears. The play buttons need a browser with the Web MIDI API.
