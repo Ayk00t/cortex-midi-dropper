@@ -60,14 +60,13 @@ footer{color:var(--dim);font-size:13px;padding-bottom:70px}
 <div class="seg" id="devices" role="group" aria-label="Device"></div>
 <input id="q" type="search" placeholder="Search, for example 12C, scene b or plexi" aria-label="Search clips"></div>
 <nav id="nav" aria-label="Sections"></nav></header>
-<main><p class="hint" id="hint"><b>Click a clip, then drag it from your browser's downloads list onto a MIDI track</b> that is routed to your device. Some DAWs may also take a clip dragged straight from this page, but Logic doesn't when you use Chrome or Brave. In the Claude app's browser it does.</p>
+<main><p class="hint" id="hint"><b>Click a clip, then drag it from your browser's downloads list onto a MIDI track</b> that is routed to your device. Want to drag clips straight from the page into your DAW? Use the <a href="#local-copy">local copy</a>.</p>
 <div class="live" id="live"></div><div id="view"></div>
 <section id="local-copy"><h2>Local copy</h2>
-<p class="hint">This whole page is one file that also works without internet. Drag it to your desktop, or click it to download it.</p>
+<p class="hint">Save this page to your computer to <b>drag clips straight into your DAW</b>, without the downloads list. It's one file and also works without internet. Drag it to your desktop, or click it to download it.</p>
 <a class="page" id="page" href="/" download="Cortex MIDI Dropper.html"><b>Cortex MIDI Dropper.html</b><small>Web page</small></a>
-<ol class="hint"><li>Double-click the saved file. It opens in your browser.</li>
-<li><b>Try dragging a clip straight from the page onto a track in your DAW.</b> Whether that works depends on your browser and DAW. With Logic it works in the Claude app's browser, but not in Brave.</li>
-<li>No clip on your track? Click the clip instead, then drag it from the downloads list.</li>
+<ol class="hint"><li>Double-click the saved file to open it in your browser. Use Chrome or Brave, because Safari and Firefox can't drag clips.</li>
+<li>Drag a clip from the page onto a track in your DAW. This is tested with Logic on a Mac.</li>
 <li>A saved copy doesn't update itself. Come back here now and then for a new one.</li></ol></section></main>
 <footer>Clips are one bar long unless noted. They use MIDI channel 1, so set your track's output channel to match your device. This is an independent tool, not made or endorsed by Neural DSP.</footer>
 <div id="msg" role="status"></div>
@@ -245,8 +244,8 @@ function tile(c, showSub = true) {
     e.dataTransfer.effectAllowed = 'copy';
     e.dataTransfer.setData('DownloadURL', `audio/midi:${c.name}.mid:${dataUrl(c)}`);
   });
-  // Chrome and Brave report a successful drop on Logic, but their download then fails and no clip appears. So offer the way that works.
-  b.addEventListener('dragend', () => say('No clip on your track? Click it here instead, then drag it from the downloads list.', 6000));
+  // On the website, Chrome and Brave report a successful drop on Logic, but no clip appears. A copy opened from disk works.
+  if (location.protocol !== 'file:') b.addEventListener('dragend', () => say('No clip on your track? Click it here instead, then drag it from the downloads list.', 6000));
   b.addEventListener('click', () => { el('a', { href: dataUrl(c), download: c.name + '.mid' }).click(); say('Downloaded. Now drag it from the downloads list onto your track.', 6000); });
   const t = el('button', { className: 'try', type: 'button', title: 'Try it on your device', ariaLabel: `Try ${c.name}` });
   t.addEventListener('click', () => tryClip(c, t));
@@ -370,11 +369,16 @@ $('nav').addEventListener('click', e => { if (!e.target.hash) return;
   requestAnimationFrame(() => { jumped = { hash, y: scrollY }; markSection(); }); });
 new ResizeObserver(() => document.documentElement.style.setProperty('--head', document.querySelector('header').offsetHeight + 'px')).observe(document.querySelector('header'));
 // The local copy is this same page. A copy opened from disk has no need to offer itself again.
-if (location.protocol === 'file:') $('local-copy').remove();
+if (location.protocol === 'file:') {
+  $('local-copy').remove();
+  $('hint').innerHTML = /chrom(e|ium)\//i.test(navigator.userAgent)
+    ? '<b>Drag a clip straight onto a MIDI track</b> that is routed to your device. You can also click a clip to download it.'
+    : '<b>Open this file in Chrome or Brave to drag clips straight onto a MIDI track.</b> In this browser, click a clip and drag it from the downloads list.';
+}
 else {
   const page = $('page');
   page.draggable = /chrom(e|ium)\//i.test(navigator.userAgent); // elsewhere a drag would only make a bookmark
-  if (!page.draggable) page.previousElementSibling.textContent = 'This whole page is one file that also works without internet. Click it to download it.';
+  if (!page.draggable) page.previousElementSibling.textContent = 'Save this page to your computer, then open it in Chrome or Brave to drag clips straight into your DAW. Click it to download it.';
   page.addEventListener('dragstart', e => {
     e.dataTransfer.clearData();
     e.dataTransfer.effectAllowed = 'copy';

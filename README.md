@@ -12,7 +12,7 @@ Changing a preset on a Quad Cortex takes three MIDI messages in the right order.
 
 ## What you can do
 
-- **Click** a clip to download it, then drag it from your browser's downloads list onto a DAW track. Some DAWs may also take it **straight** from the page.
+- **Click** a clip to download it, then drag it from your browser's downloads list onto a DAW track. With a [local copy](#keep-a-local-copy) you can **drag** clips straight from the page.
 - **Try** a change on a connected device with the play button before you place it.
 - **Search** by slot, name or command, such as `12C`, `scene b` or `plexi`.
 - **Control** more than presets: scenes, footswitches, expression sweeps, tuner, tempo, grid blocks and Looper X on the Quad Cortex models, and slot bypass, expression, tuner and tempo on Nano Cortex.
@@ -28,20 +28,23 @@ If a preset needs to be ready on the downbeat, place its clip a beat early so it
 
 ## Keep a local copy
 
-The whole page is one file, and it also works without internet.
+Save the page to your computer to drag clips straight into your DAW, without the downloads list. It's one file, and it also works without internet.
 
 1. Open [the site](https://cortex-midi-dropper.netlify.app/#local-copy) and go to **Local copy**. In Chrome or Brave, drag the page file to your desktop. In any browser, click it to download it.
-2. Double-click the saved file to open it in your browser.
-3. Try dragging a clip straight from the page onto a track in your DAW. Whether that works depends on your browser and DAW. With Logic it works in the Claude app's browser, but not in Brave.
-4. If no clip appears on your track, click the clip instead and drag it from the downloads list.
+2. Double-click the saved file to open it in Chrome or Brave.
+3. Drag a clip from the page onto a track in your DAW.
 
 A local copy doesn't update itself. Download it again to get a newer version.
 
 ## Browser support
 
-Clicking to download works in any modern browser. Dragging the finished file from the downloads list has been tested with Logic on a Mac. Dragging straight from the page uses `DownloadURL`, which only Chromium browsers support, and the DAW has to accept it too. From Chrome or Brave into Logic on a Mac it does not work: the drop is accepted, but the browser's download fails ("Something went wrong") and no clip appears. In the Claude app's browser it does work.
+| | Drag from the page | Click, then drag from the downloads list |
+| --- | --- | --- |
+| Local copy in Chrome or Brave | Works | Works |
+| Website in Chrome or Brave | No clip appears in Logic | Works |
+| Website or local copy in Safari or Firefox | Not supported | Should work |
 
-The likely reason, based on Chromium's source: Chrome first writes a dropped file under a temporary name, runs its safety check and only then renames it, so Logic finds an unfinished file. Electron apps, such as Claude, write straight to the final file. The page can't change this: `data:`, `blob:` and `https:` addresses all fail the same way. The play buttons need a browser with the Web MIDI API.
+These results are from Logic on a Mac. Other DAWs haven't been tested yet. Dragging from the page uses `DownloadURL`, which only Chromium browsers support. The play buttons need a browser with the Web MIDI API.
 
 ## How it works
 
