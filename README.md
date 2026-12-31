@@ -32,9 +32,10 @@ The whole page is one file, and it also works without internet.
 
 1. Open [the site](https://cortex-midi-dropper.netlify.app/#local-copy) and go to **Local copy**. In Chrome or Brave, drag the page file to your desktop. In any browser, click it to download it.
 2. Double-click the saved file to open it in your browser.
-3. Use it just like the website.
+3. Try dragging a clip straight from the page onto a track in your DAW. Whether that works depends on your browser and DAW. With Logic it works in the Claude app's browser, but not in Brave.
+4. If no clip appears on your track, click the clip instead and drag it from the downloads list.
 
-A local copy has the same limits on dragging as the website, and it doesn't update itself. Download it again to get a newer version.
+A local copy doesn't update itself. Download it again to get a newer version.
 
 ## Browser support
 
