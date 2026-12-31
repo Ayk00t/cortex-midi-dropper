@@ -39,7 +39,9 @@ A local copy doesn't update itself. Download it again to get a newer version.
 
 ## Browser support
 
-Clicking to download works in any modern browser. Dragging the finished file from the downloads list has been tested with Logic on a Mac. Dragging straight from the page uses `DownloadURL`, which only Chromium browsers support, and the DAW has to accept it too. From Chrome or Brave into Logic on a Mac it does not work: the drop is accepted, but the browser's download fails ("Something went wrong") and no clip appears. The play buttons need a browser with the Web MIDI API.
+Clicking to download works in any modern browser. Dragging the finished file from the downloads list has been tested with Logic on a Mac. Dragging straight from the page uses `DownloadURL`, which only Chromium browsers support, and the DAW has to accept it too. From Chrome or Brave into Logic on a Mac it does not work: the drop is accepted, but the browser's download fails ("Something went wrong") and no clip appears. In the Claude app's browser it does work.
+
+The likely reason, based on Chromium's source: Chrome first writes a dropped file under a temporary name, runs its safety check and only then renames it, so Logic finds an unfinished file. Electron apps, such as Claude, write straight to the final file. The page can't change this: `data:`, `blob:` and `https:` addresses all fail the same way. The play buttons need a browser with the Web MIDI API.
 
 ## How it works
 
